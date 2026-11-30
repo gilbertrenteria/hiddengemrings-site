@@ -179,7 +179,7 @@
       (src ? '<div class="card photo"><img src="' + src + '" alt="Your ring design"><p class="cap">Your ring · made just for you</p></div>' : '') +
       '</div><div>' +
       '<div class="card"><h2><small>Your ring</small>' + esc(o.ring) + '</h2>' + specsHtml(o) + '</div>' +
-      '<div class="card"><h2><small>Your price</small>Order total</h2><div id="priceBox">' + priceHtml(o, o.taxByState && o.shipState ? o.taxCents : null) + '</div></div>' +
+      '<div class="card"><h2><small>Your price</small>Order total</h2><div id="priceBox">' + priceHtml(o, o.taxByState && o.shipState && o.approved ? o.taxCents : null) + '</div></div>' +
       (rightTop || '') +
       '<div class="card"><h2><small>Included with your ring</small>Everything taken care of</h2>' + inclHtml(o) + '</div>' +
       '<div class="card"><h2><small>Your documents</small>Paperwork and protection</h2>' + docsHtml(o) + '</div>' +
