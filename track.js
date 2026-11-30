@@ -8,6 +8,8 @@
   // Practice visits: any visit opened with ?preview=1 (or ?nopixel=1) never counts, for the rest of that browser session
   var testMode = false;
   try { var tq = new URLSearchParams(location.search); if (tq.get('preview') === '1' || tq.get('nopixel') === '1') sessionStorage.setItem('hgTest', '1'); testMode = sessionStorage.getItem('hgTest') === '1'; } catch (e) {}
+  // Team browsers (signed in to /admin) never count as customers or send alerts
+  try { if (localStorage.getItem('hg_admin_key')) testMode = true; } catch (e) {}
   if (testMode) { window.HGTrack = function () {}; window.HGTrack.isHuman = function () { return true; }; return; }
   var sid;
   try { sid = sessionStorage.getItem('hgSid'); if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('hgSid', sid); } }
