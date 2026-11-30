@@ -1162,6 +1162,7 @@ async function handleOrderCreate(fields, env, origin, url) {
 async function clearTestApproval(o, key, env) {
   if (!o || !o.approval || !/^\s*test\b/i.test(o.approval.name || '')) return false;
   o.approval = null;
+  if (!o.paid) { o.shipState = ''; o.taxCents = 0; }
   if (o.options) { o.chosen = null; o.ring = ''; o.metal = ''; o.stone = ''; o.price = ''; o.size = ''; o.sizeMethod = ''; o.sizeEstimated = false; o.hasImage = false; o.imageUrl = ''; }
   await env.IG_KV.put(key, JSON.stringify(o));
   return true;
