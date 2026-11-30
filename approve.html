@@ -48,6 +48,13 @@
   .price .total{border-top:1.5px solid var(--brown-dark);margin-top:6px;padding-top:14px;}
   .price .total .l{font-size:13px;font-weight:700;color:var(--brown-dark);letter-spacing:.12em;text-transform:uppercase;}
   .price .total .v{font-size:34px;font-weight:600;color:var(--brown-dark);}
+  .leftcol{position:sticky;top:18px;}
+  .leftcol .photo{position:static;}
+  .fincard{display:flex;gap:16px;align-items:flex-start;margin-top:18px;padding:20px 22px;background:linear-gradient(135deg,#fff 0%,#FBF7EE 100%);border-color:var(--gold-soft);}
+  .fincard .fi{flex:0 0 46px;height:46px;border-radius:14px;background:var(--brown-dark);display:flex;align-items:center;justify-content:center;}
+  .fincard .fi svg{width:24px;height:24px;stroke:#fff;}
+  .fincard strong{display:block;font-family:'Work Sans',sans-serif;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brown-dark);margin-bottom:6px;}
+  .fincard span{font-size:17px;line-height:1.45;}
   .finbox{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--cream);border:1px solid var(--gold-soft);font-size:16px;line-height:1.45;}
   .finbox strong{display:block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brown-dark);margin-bottom:4px;}
   .finbox span{color:var(--ink);}
@@ -89,7 +96,8 @@
   .fine a{color:inherit;}
   .hide{display:none!important;}
   .printonly{display:none;}
-  @media(max-width:860px){.grid{grid-template-columns:1fr;}.photo{position:static;}}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;}.photo,.leftcol{position:static;}}
+  @media(max-width:600px){.steps{gap:6px;flex-wrap:nowrap;}.steps span{padding:7px 10px;font-size:10px;letter-spacing:.1em;white-space:nowrap;}}
   @media(max-width:600px){.wrap{padding:26px 14px 60px;}.card{padding:20px;border-radius:22px;}.specs{font-size:17px;}.specs td:first-child{width:40%;}ul.incl{grid-template-columns:1fr;}.price .total .v{font-size:30px;}.btn{padding:17px 20px;}}
   @media print{
     header,.steps,.noprint,#payCard,#approveCard,.fine,.splash,#hg-splash{display:none!important;}
@@ -124,6 +132,7 @@
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',
     shield: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
     print: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
   };
   function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -147,7 +156,7 @@
   function giaLink(o) { var m = String(o.certificate || '').match(/\d{7,12}/); return /gia/i.test(o.certificate || '') && m ? 'https://www.gia.edu/report-check?reportno=' + m[0] : ''; }
 
   function specsHtml(o) {
-    var rows = [['Design', o.ring], ['Metal', o.metal], ['Center stone', o.stone], ['Certificate', o.certificate], ['Ring size', o.size], ['Engraving', o.engraving || 'None'], ['Delivery', o.delivery], ['Notes', o.notes]].filter(function (r) { return r[1]; });
+    var rows = [['Metal', o.metal], ['Center stone', o.stone], ['Certificate', o.certificate], ['Ring size', o.size], ['Engraving', o.engraving || 'None'], ['Delivery', o.delivery], ['Notes', o.notes]].filter(function (r) { return r[1]; });
     return '<table class="specs">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
   }
 
@@ -160,7 +169,6 @@
     if (o.taxByState) h += '<div class="row"><span class="l">Texas sales tax' + (taxC ? ' (8.25%)' : '') + '</span><span id="taxV">' + (taxC == null ? 'Only if delivered in Texas' : money(taxC)) + '</span></div>';
     h += '<div class="row total"><span class="l">Your price</span><span class="v" id="totV">' + money(p + (taxC || 0)) + '</span></div>';
     if (lp > p) h += '<p class="note"><span class="pill">You save ' + money(lp - p) + '</span></p>';
-    if ((o.plans || ['finance']).indexOf('finance') > -1) h += '<div class="finbox"><strong>Monthly payments available</strong><span>Spread your ring over easy monthly payments with Affirm or Klarna. Pick your plan at checkout, subject to approval.</span></div>';
     return h + '</div>';
   }
 
@@ -180,8 +188,10 @@
   function shell(o, rightTop, rightBottom) {
     var src = imgSrc(o);
     app.innerHTML = '<div class="grid"><div>' +
+      '<div class="leftcol">' +
       (src ? '<div class="card photo"><img src="' + src + '" alt="Your ring design"><p class="cap">Your ring · made just for you</p></div>' : '') +
-      '</div><div>' +
+      ((o.plans || ['finance']).indexOf('finance') > -1 && !o.paidInFull ? '<div class="card fincard noprint"><div class="fi">' + ICON.card + '</div><div><strong>Monthly payments available</strong><span>Own your ring for ' + money(cents(o.price)) + ' and spread it over easy monthly payments with Affirm or Klarna. Choose your plan at checkout, subject to approval.</span></div></div>' : '') +
+      '</div></div><div>' +
       '<div class="card"><h2><small>Your ring</small>' + esc(o.ring) + '</h2>' + specsHtml(o) + '</div>' +
       '<div class="card"><h2><small>Your price</small>Order total</h2><div id="priceBox">' + priceHtml(o, o.taxByState && o.shipState && o.approved ? o.taxCents : null) + '</div></div>' +
       (rightTop || '') +
