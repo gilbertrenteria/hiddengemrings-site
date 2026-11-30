@@ -48,6 +48,9 @@
   .price .total{border-top:1.5px solid var(--brown-dark);margin-top:6px;padding-top:14px;}
   .price .total .l{font-size:13px;font-weight:700;color:var(--brown-dark);letter-spacing:.12em;text-transform:uppercase;}
   .price .total .v{font-size:34px;font-weight:600;color:var(--brown-dark);}
+  .finbox{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--cream);border:1px solid var(--gold-soft);font-size:16px;line-height:1.45;}
+  .finbox strong{display:block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brown-dark);margin-bottom:4px;}
+  .finbox span{color:var(--ink);}
   .pill{display:inline-block;font-family:'Work Sans',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--gold-soft);color:var(--brown-dark);padding:6px 11px;border-radius:999px;font-weight:600;}
   .note{font-family:'Work Sans',sans-serif;font-size:13px;color:var(--taupe-dark);line-height:1.55;margin:10px 0 0;}
   ul.incl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;}
@@ -157,6 +160,7 @@
     if (o.taxByState) h += '<div class="row"><span class="l">Texas sales tax' + (taxC ? ' (8.25%)' : '') + '</span><span id="taxV">' + (taxC == null ? 'Only if delivered in Texas' : money(taxC)) + '</span></div>';
     h += '<div class="row total"><span class="l">Your price</span><span class="v" id="totV">' + money(p + (taxC || 0)) + '</span></div>';
     if (lp > p) h += '<p class="note"><span class="pill">You save ' + money(lp - p) + '</span></p>';
+    if ((o.plans || ['finance']).indexOf('finance') > -1) h += '<div class="finbox"><strong>Monthly payments available</strong><span>Spread your ring over easy monthly payments with Affirm or Klarna. Pick your plan at checkout, subject to approval.</span></div>';
     return h + '</div>';
   }
 
