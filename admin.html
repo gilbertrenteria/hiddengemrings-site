@@ -120,6 +120,16 @@
         <label><span>Engraving (optional)</span><input id="engraving"></label>
         <div class="full"><label><span>Payment</span></label><div class="chips" data-for="payment"><button type="button">Financing</button><button type="button">50% deposit</button><button type="button">Paid in full</button></div></div>
         <label class="full"><span>Notes (optional)</span><textarea id="notes"></textarea></label>
+        <label><span>Regular price before discount (optional)</span><input id="listPrice" placeholder="$23,125"></label>
+        <label><span>Discount name (optional)</span><input id="promo" placeholder="20% holiday discount"></label>
+        <label class="full"><span>Certificate (optional)</span><input id="certificate" placeholder="GIA report 1234567890"></label>
+        <label class="full"><span>Delivery shown to customer (optional)</span><input id="deliveryText" placeholder="About 30 days after your ring is locked in"></label>
+        <label class="full"><span>Included with the ring (optional, separate with |)</span><input id="included" placeholder="Leave empty for the standard list"></label>
+        <div class="full"><label><span>Payment options shown</span></label>
+          <label style="display:inline-flex;gap:8px;margin-right:16px"><input type="checkbox" class="planBox" value="finance" checked> Monthly</label>
+          <label style="display:inline-flex;gap:8px;margin-right:16px"><input type="checkbox" class="planBox" value="full" checked> Pay in full</label>
+          <label style="display:inline-flex;gap:8px"><input type="checkbox" class="planBox" value="deposit" checked> 50% deposit</label></div>
+        <div class="full"><label style="display:inline-flex;gap:8px"><input type="checkbox" id="taxByState" checked> Add 8.25% Texas sales tax when the customer picks Texas delivery</label></div>
         <label class="full"><span>Design rendering or photo</span><input id="image" type="file" accept="image/*"><img id="preview" class="preview hide" alt=""></label>
       </div>
       <div class="row"><button class="btn" id="create" type="button">Create approval link</button></div>
@@ -353,7 +363,10 @@
 
   $('create').addEventListener('click', function () {
     var body = { key: key, image: imageData, metal: sel.metal, payment: sel.payment };
-    ['customerName', 'customerPhone', 'customerEmail', 'ring', 'price', 'stone', 'size', 'engraving', 'notes'].forEach(function (k) { body[k] = $(k).value.trim(); });
+    ['customerName', 'customerPhone', 'customerEmail', 'ring', 'price', 'stone', 'size', 'engraving', 'notes', 'listPrice', 'promo', 'certificate', 'deliveryText', 'included'].forEach(function (k) { body[k] = $(k).value.trim(); });
+    body.plans = Array.prototype.slice.call(document.querySelectorAll('.planBox')).filter(function (x) { return x.checked; }).map(function (x) { return x.value; }).join(',');
+    body.taxByState = $('taxByState').checked;
+    if (!body.plans) { $('createStatus').className = 'status err'; $('createStatus').textContent = 'Pick at least one payment option.'; return; }
     if (!body.customerName || !body.ring || !body.price) { $('createStatus').className = 'status err'; $('createStatus').textContent = 'Customer name, ring and price are required.'; return; }
     $('create').disabled = true; $('createStatus').className = 'status'; $('createStatus').textContent = 'Creating...';
     fetch(API + '/order/create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

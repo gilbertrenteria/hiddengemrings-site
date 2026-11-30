@@ -4,106 +4,216 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Approve Your Design | Hidden Gem Engagement Rings</title>
+<title>Your Ring | Hidden Gem Engagement Rings</title>
 <script src="splash.js" data-tagline="Your Ring, Approved"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--cream:#F6F3EC;--cream-alt:#EEEBE2;--taupe:#A0948A;--taupe-dark:#776C5C;--brown:#54453A;--brown-dark:#423529;--ink:#453E37;--gold:#B99C5F;--white:#fff;}
+  :root{--cream:#F6F3EC;--cream-alt:#EEEBE2;--taupe:#A0948A;--taupe-dark:#776C5C;--brown:#54453A;--brown-dark:#423529;--ink:#453E37;--gold:#B99C5F;--gold-soft:#E9DFC8;--white:#fff;--green:#1f7a3a;--line:rgba(92,77,64,.12);}
   *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
   body{margin:0;background:var(--cream);color:var(--ink);font-family:'Newsreader',serif;-webkit-font-smoothing:antialiased;}
-  header{background:var(--cream);border-bottom:1px solid rgba(92,77,64,.12);}
-  .nav{max-width:1100px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;}
-  .nav img{height:42px;display:block;}
+  .sans{font-family:'Work Sans',sans-serif;}
+  header{background:var(--cream);border-bottom:1px solid var(--line);}
+  .nav{max-width:1120px;margin:0 auto;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;}
+  .nav img{height:40px;display:block;}
   .nav a.tel{font-family:'Work Sans',sans-serif;font-size:13px;letter-spacing:.08em;color:var(--brown-dark);text-decoration:none;font-weight:600;}
-  .wrap{max-width:720px;margin:0 auto;padding:40px 20px 80px;}
-  .eyebrow{font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--taupe-dark);text-align:center;margin:0 0 10px;}
-  h1{font-family:'Newsreader',serif;font-weight:500;font-size:clamp(34px,6vw,50px);color:var(--brown-dark);text-align:center;margin:0 0 10px;line-height:1.1;}
-  h1 .script{font-style:italic;color:var(--gold);}
-  .intro{text-align:center;font-size:19px;margin:0 auto 30px;max-width:540px;line-height:1.5;}
-  .card{background:var(--white);border:1px solid rgba(92,77,64,.14);border-radius:26px;padding:26px;box-shadow:0 18px 50px rgba(66,53,41,.10);}
-  .render{width:100%;border-radius:18px;display:block;background:var(--cream-alt);margin-bottom:22px;}
+  .wrap{max-width:1120px;margin:0 auto;padding:34px 20px 70px;}
+  .eyebrow{font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--taupe-dark);text-align:center;margin:0 0 10px;}
+  h1{font-weight:500;font-size:clamp(34px,5.6vw,52px);color:var(--brown-dark);text-align:center;margin:0 0 10px;line-height:1.08;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--gold);}
+  .intro{text-align:center;font-size:19px;margin:0 auto 26px;max-width:560px;line-height:1.5;color:var(--ink);}
+  .steps{display:flex;justify-content:center;gap:8px;margin:0 auto 30px;flex-wrap:wrap;}
+  .steps span{font-family:'Work Sans',sans-serif;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--taupe-dark);background:rgba(255,255,255,.5);}
+  .steps span.on{background:var(--brown-dark);color:#fff;border-color:var(--brown-dark);}
+  .steps span.done{background:var(--gold-soft);color:var(--brown-dark);border-color:transparent;}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start;}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:0 18px 50px rgba(66,53,41,.09);}
+  .card + .card{margin-top:22px;}
+  .photo{padding:14px;position:sticky;top:18px;}
+  .photo img{width:100%;border-radius:18px;display:block;background:var(--cream-alt);}
+  .photo .cap{font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe-dark);text-align:center;margin:12px 0 4px;}
+  h2{font-weight:500;font-size:26px;color:var(--brown-dark);margin:0 0 14px;}
+  h2 small{display:block;font-family:'Work Sans',sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe-dark);margin-bottom:6px;font-weight:600;}
   .specs{width:100%;border-collapse:collapse;font-size:18px;}
-  .specs td{padding:11px 4px;border-bottom:1px solid rgba(92,77,64,.10);vertical-align:top;}
-  .specs td:first-child{font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe-dark);width:38%;padding-top:15px;}
-  .specs tr.price td:last-child{font-size:24px;font-weight:600;color:var(--brown-dark);}
-  .agree{display:flex;gap:14px;align-items:flex-start;margin:26px 0 6px;font-size:18px;line-height:1.5;cursor:pointer;}
-  .agree input{width:24px;height:24px;flex:0 0 24px;margin-top:3px;accent-color:var(--brown);}
+  .specs td{padding:11px 2px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35;}
+  .specs tr:last-child td{border-bottom:none;}
+  .specs td:first-child{font-family:'Work Sans',sans-serif;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe-dark);width:36%;padding-top:15px;font-weight:600;}
+  .price{margin-top:4px;}
+  .price .row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;font-size:18px;}
+  .price .row .l{font-family:'Work Sans',sans-serif;font-size:13px;letter-spacing:.06em;color:var(--taupe-dark);}
+  .price .strike{text-decoration:line-through;color:var(--taupe);}
+  .price .save{color:var(--green);font-weight:600;}
+  .price .total{border-top:1.5px solid var(--brown-dark);margin-top:6px;padding-top:14px;}
+  .price .total .l{font-size:13px;font-weight:700;color:var(--brown-dark);letter-spacing:.12em;text-transform:uppercase;}
+  .price .total .v{font-size:34px;font-weight:600;color:var(--brown-dark);}
+  .pill{display:inline-block;font-family:'Work Sans',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--gold-soft);color:var(--brown-dark);padding:6px 11px;border-radius:999px;font-weight:600;}
+  .note{font-family:'Work Sans',sans-serif;font-size:13px;color:var(--taupe-dark);line-height:1.55;margin:10px 0 0;}
+  ul.incl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;}
+  ul.incl li{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.35;}
+  ul.incl li:before{content:"";flex:0 0 18px;height:18px;margin-top:3px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;}
+  .docs{display:grid;gap:10px;}
+  .doc{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);background:var(--cream);font-size:17px;cursor:pointer;width:100%;text-align:left;font-family:'Newsreader',serif;}
+  .doc:hover{border-color:var(--gold);}
+  .doc .ic{flex:0 0 38px;height:38px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;}
+  .doc .ic svg{width:20px;height:20px;stroke:var(--brown-dark);}
+  .doc .t{flex:1;line-height:1.3;}
+  .doc .t small{display:block;font-family:'Work Sans',sans-serif;font-size:12px;color:var(--taupe-dark);margin-top:2px;}
+  .doc .go{font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brown-dark);font-weight:600;}
+  .agree{display:flex;gap:13px;align-items:flex-start;margin:0 0 14px;font-size:17px;line-height:1.5;cursor:pointer;}
+  .agree input{width:23px;height:23px;flex:0 0 23px;margin-top:3px;accent-color:var(--brown);}
   .agree a{color:var(--brown-dark);}
-  label.field{display:block;margin-top:20px;}
-  label.field span{display:block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--taupe-dark);margin-bottom:7px;}
-  label.field input{width:100%;font-family:'Newsreader',serif;font-size:22px;font-style:italic;color:var(--ink);background:var(--cream);border:1.5px solid rgba(92,77,64,.18);border-radius:14px;padding:13px 16px;}
-  .btn{display:block;width:100%;margin-top:24px;font-family:'Work Sans',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:14px;font-weight:600;padding:18px 30px;border-radius:999px;border:none;background:linear-gradient(135deg,var(--brown) 0%,var(--brown-dark) 100%);color:#fff;box-shadow:0 6px 18px rgba(33,26,20,.32);cursor:pointer;}
-  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+  label.field{display:block;margin-top:18px;}
+  label.field span,.lbl{display:block;font-family:'Work Sans',sans-serif;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--taupe-dark);margin-bottom:8px;font-weight:600;}
+  label.field input,select{width:100%;font-family:'Newsreader',serif;font-size:21px;color:var(--ink);background:var(--cream);border:1.5px solid rgba(92,77,64,.2);border-radius:14px;padding:13px 16px;}
+  label.field input{font-style:italic;}
+  select{font-size:19px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23423529' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:18px;}
+  .btn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:14px;font-family:'Work Sans',sans-serif;text-transform:uppercase;letter-spacing:.11em;font-size:14px;font-weight:600;padding:18px 24px;border-radius:999px;border:none;background:linear-gradient(135deg,var(--brown) 0%,var(--brown-dark) 100%);color:#fff;box-shadow:0 6px 18px rgba(33,26,20,.28);cursor:pointer;text-align:left;}
+  .btn.center{justify-content:center;text-align:center;}
+  .btn .amt{font-family:'Newsreader',serif;text-transform:none;letter-spacing:0;font-size:19px;font-weight:500;}
+  .btn.ghost{background:#fff;color:var(--brown-dark);border:1.5px solid var(--brown-dark);box-shadow:none;}
+  .btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;}
+  .btn small{display:block;font-size:10.5px;letter-spacing:.1em;opacity:.8;margin-top:3px;font-weight:500;}
   .status{font-family:'Work Sans',sans-serif;font-size:14px;text-align:center;min-height:20px;margin:12px 0 0;color:var(--taupe-dark);}
   .status.err{color:#9a3b2e;}
-  .approved{text-align:center;padding:10px 0 4px;}
-  .approved .badge{display:inline-block;font-family:'Work Sans',sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:#1f7a3a;color:#fff;padding:7px 14px;border-radius:999px;margin-bottom:12px;}
-  .approved p{font-size:19px;line-height:1.5;margin:6px 0;}
+  .badge{display:inline-block;font-family:'Work Sans',sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;background:var(--green);color:#fff;padding:7px 14px;border-radius:999px;font-weight:600;}
+  .signed{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:16px;background:#F1F7F2;border:1px solid #CFE5D4;margin-bottom:18px;font-size:16px;}
+  .lock{display:flex;gap:8px;align-items:center;justify-content:center;font-family:'Work Sans',sans-serif;font-size:12.5px;color:var(--taupe-dark);margin-top:14px;}
+  .lock svg{width:14px;height:14px;stroke:var(--taupe-dark);}
   .msg{text-align:center;font-size:20px;padding:40px 10px;}
-  .fine{font-family:'Work Sans',sans-serif;font-size:12.5px;color:var(--taupe-dark);line-height:1.55;text-align:center;margin:22px 0 0;}
+  .fine{font-family:'Work Sans',sans-serif;font-size:12.5px;color:var(--taupe-dark);line-height:1.6;text-align:center;margin:26px auto 0;max-width:640px;}
   .fine a{color:inherit;}
-  @media(max-width:600px){.card{padding:18px;border-radius:22px;}.specs{font-size:17px;}.specs td:first-child{width:42%;}}
+  .hide{display:none!important;}
+  .printonly{display:none;}
+  @media(max-width:860px){.grid{grid-template-columns:1fr;}.photo{position:static;}}
+  @media(max-width:600px){.wrap{padding:26px 14px 60px;}.card{padding:20px;border-radius:22px;}.specs{font-size:17px;}.specs td:first-child{width:40%;}ul.incl{grid-template-columns:1fr;}.price .total .v{font-size:30px;}.btn{padding:17px 20px;}}
+  @media print{
+    header,.steps,.noprint,#payCard,#approveCard,.fine,.splash,#hg-splash{display:none!important;}
+    body{background:#fff;}
+    .grid{grid-template-columns:1fr 1fr;}
+    .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid;}
+    .photo{position:static;}
+    .printonly{display:block;}
+  }
 </style>
 </head>
 <body>
 <header><div class="nav"><a href="index.html"><img src="logo-brown.png" alt="Hidden Gem"></a><a class="tel" href="tel:+18327437657">(832) 743-7657</a></div></header>
 <main class="wrap">
-  <p class="eyebrow">Design Approval</p>
-  <h1>Your Ring, <span class="script">Approved</span></h1>
-  <p class="intro" id="intro">Please look over every detail of your ring below. Once you approve, we start making it just for you.</p>
-  <div class="card" id="card"><p class="msg" id="loading">Loading your design...</p></div>
-  <p class="fine">Questions before you approve? Call or text <a href="tel:+18327437657">(832) 743-7657</a> or email <a href="mailto:hello@hiddengemrings.com">hello@hiddengemrings.com</a>. <a href="policies.html">Our policies</a></p>
+  <p class="eyebrow" id="eyebrow">Your Custom Ring</p>
+  <h1 id="title">Your Ring Is <em>Ready</em></h1>
+  <p class="intro" id="intro">Look over every detail below. Once you approve, we start making your ring just for you.</p>
+  <div class="steps noprint" id="steps"><span id="s1" class="on">1 · Review</span><span id="s2">2 · Approve</span><span id="s3">3 · Lock it in</span></div>
+  <div id="app"><div class="card"><p class="msg">Loading your ring...</p></div></div>
+  <p class="fine">Questions before you approve? Call or text <a href="tel:+18327437657">(832) 743-7657</a> or email <a href="mailto:hello@hiddengemrings.com">hello@hiddengemrings.com</a>. Hidden Gem Engagement Rings LLC · Houston, Texas · <a href="policies.html" target="_blank">Policies, warranty and privacy</a></p>
 </main>
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
   var API = params.get('api') || 'https://long-bar-d49d.gilbertrenteria.workers.dev';
   var id = (params.get('id') || '').replace(/[^a-z0-9]/g, '');
-  var card = document.getElementById('card');
+  var app = document.getElementById('app');
+  var STATES = [['TX','Texas'],['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['DC','District of Columbia'],['FL','Florida'],['GA','Georgia'],['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],['SD','South Dakota'],['TN','Tennessee'],['UT','Utah'],['VT','Vermont'],['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming']];
+  var DEFAULT_INCL = ['Certified grading report for your diamond', 'Free fully insured shipping, signature required', 'One-year warranty', 'Free first resize within one year', 'Lifetime cleaning and prong check', 'Gift-ready ring box'];
+  var ICON = {
+    cert: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 5-9 13L3 8z"/><path d="M3 8h18M9 3l3 5 3-5M12 8v13"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+  };
   function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function cents(v) { var n = Number(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n * 100) : 0; }
+  function cents(v) { var m = String(v || '').match(/[\d,]+(\.\d{1,2})?/); if (!m) return 0; var n = parseFloat(m[0].replace(/,/g, '')); return isFinite(n) && n > 0 ? Math.round(n * 100) : 0; }
   function money(c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
   function when(ms) { return new Date(ms).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }); }
-  if (!id) { card.innerHTML = '<p class="msg">This approval link is missing its order number. Please use the link your ring specialist sent you.</p>'; return; }
+  function step(n) { ['s1', 's2', 's3'].forEach(function (s, i) { var el = document.getElementById(s); el.className = i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''; }); }
+  if (!id) { app.innerHTML = '<div class="card"><p class="msg">This link is missing its order number. Please use the link your ring specialist sent you.</p></div>'; return; }
 
   function fetchOrder(tries) {
     fetch(API + '/order/' + id).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j.ok) { card.innerHTML = '<p class="msg">We could not find this design. Please call or text (832) 743-7657.</p>'; return; }
+      if (!j.ok) { app.innerHTML = '<div class="card"><p class="msg">We could not find this ring. Please call or text (832) 743-7657.</p></div>'; return; }
       render(j.order);
     }).catch(function () {
       if (tries < 4) setTimeout(function () { fetchOrder(tries + 1); }, 1500 * (tries + 1));
-      else card.innerHTML = '<p class="msg">We could not load your design. Check your connection and refresh, or email hello@hiddengemrings.com.</p>';
+      else app.innerHTML = '<div class="card"><p class="msg">We could not load your ring. Check your connection and refresh, or email hello@hiddengemrings.com.</p></div>';
     });
   }
 
-  function specs(o) {
-    var rows = [['Ring', o.ring], ['Metal', o.metal], ['Stone', o.stone], ['Ring size', o.size], ['Engraving', o.engraving || 'None'],
-      ['Payment', o.payment], ['Delivery', o.delivery], ['Notes', o.notes]].filter(function (r) { return r[1]; });
-    return '<table class="specs">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
-      '<tr class="price"><td>Price</td><td>' + esc(o.price) + '</td></tr></table>';
+  function imgSrc(o) { return o.hasImage ? API + '/order/' + o.id + '/image' : (o.imageUrl || ''); }
+  function giaLink(o) { var m = String(o.certificate || '').match(/\d{7,12}/); return /gia/i.test(o.certificate || '') && m ? 'https://www.gia.edu/report-check?reportno=' + m[0] : ''; }
+
+  function specsHtml(o) {
+    var rows = [['Design', o.ring], ['Metal', o.metal], ['Center stone', o.stone], ['Certificate', o.certificate], ['Ring size', o.size], ['Engraving', o.engraving || 'None'], ['Delivery', o.delivery], ['Notes', o.notes]].filter(function (r) { return r[1]; });
+    return '<table class="specs">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
+  }
+
+  function priceHtml(o, taxC) {
+    var p = cents(o.price), lp = cents(o.listPrice), h = '<div class="price">';
+    if (lp > p) {
+      h += '<div class="row"><span class="l">Regular price</span><span class="strike">' + money(lp) + '</span></div>' +
+        '<div class="row"><span class="l">' + esc(o.promo || 'Holiday discount') + '</span><span class="save">−' + money(lp - p) + '</span></div>';
+    }
+    if (o.taxByState) h += '<div class="row"><span class="l">Texas sales tax' + (taxC ? ' (8.25%)' : '') + '</span><span id="taxV">' + (taxC == null ? 'Only if delivered in Texas' : money(taxC)) + '</span></div>';
+    h += '<div class="row total"><span class="l">Your price</span><span class="v" id="totV">' + money(p + (taxC || 0)) + '</span></div>';
+    if (lp > p) h += '<p class="note"><span class="pill">You save ' + money(lp - p) + '</span></p>';
+    return h + '</div>';
+  }
+
+  function inclHtml(o) {
+    var list = o.included ? o.included.split('|').map(function (x) { return x.trim(); }).filter(Boolean) : DEFAULT_INCL;
+    return '<ul class="incl">' + list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+  }
+
+  function docsHtml(o) {
+    var g = giaLink(o), h = '<div class="docs">';
+    if (o.certificate) h += (g ? '<a class="doc" href="' + g + '" target="_blank" rel="noopener">' : '<div class="doc">') + '<span class="ic">' + ICON.cert + '</span><span class="t">Diamond grading report<small>' + esc(o.certificate) + (g ? ' · verify on GIA.edu' : '') + '</small></span>' + (g ? '<span class="go">View</span></a>' : '</div>');
+    h += '<a class="doc" href="policies.html" target="_blank"><span class="ic">' + ICON.shield + '</span><span class="t">Warranty, returns and care<small>One-year warranty, free first resize, lifetime cleaning</small></span><span class="go">Read</span></a>';
+    h += '<button class="doc noprint" type="button" id="printBtn"><span class="ic">' + ICON.print + '</span><span class="t">Order summary<small>Save or print a copy of this page as a PDF</small></span><span class="go">Save</span></button>';
+    return h + '</div>';
+  }
+
+  function shell(o, rightTop, rightBottom) {
+    var src = imgSrc(o);
+    app.innerHTML = '<div class="grid"><div>' +
+      (src ? '<div class="card photo"><img src="' + src + '" alt="Your ring design"><p class="cap">Your ring · made just for you</p></div>' : '') +
+      '</div><div>' +
+      '<div class="card"><h2><small>Your ring</small>' + esc(o.ring) + '</h2>' + specsHtml(o) + '</div>' +
+      '<div class="card"><h2><small>Your price</small>Order total</h2><div id="priceBox">' + priceHtml(o, o.taxByState && o.shipState ? o.taxCents : null) + '</div></div>' +
+      (rightTop || '') +
+      '<div class="card"><h2><small>Included with your ring</small>Everything taken care of</h2>' + inclHtml(o) + '</div>' +
+      '<div class="card"><h2><small>Your documents</small>Paperwork and protection</h2>' + docsHtml(o) + '</div>' +
+      (rightBottom || '') +
+      '<p class="printonly fine">Order ' + esc(o.id) + (o.approval ? ' · Approved by ' + esc(o.approval.name) + ' on ' + esc(when(o.approval.at)) : '') + ' · Hidden Gem Engagement Rings LLC, Houston, Texas · (832) 743-7657</p>' +
+      '</div></div>';
+    var pb = document.getElementById('printBtn'); if (pb) pb.addEventListener('click', function () { window.print(); });
   }
 
   function render(o) {
-    var img = o.hasImage ? '<img class="render" src="' + API + '/order/' + o.id + '/image" alt="Your ring design">' : (o.imageUrl ? '<img class="render" src="' + o.imageUrl + '" alt="Your ring design">' : '');
-    if (o.approved) { renderApproved(o, img); return; }
-    card.innerHTML = img + specs(o) +
-      '<label class="agree"><input type="checkbox" id="agree"><span>I approve this design, metal, stone, size and price. I understand this is a custom order made just for me and is <strong>final sale once approved</strong>, as described in the <a href="policies.html" target="_blank">Hidden Gem Policies</a>.</span></label>' +
+    if (o.approved) { renderApproved(o); return; }
+    step(1);
+    document.getElementById('title').innerHTML = 'Your Ring Is <em>Ready</em>';
+    var first = esc((o.customerName || '').split(' ')[0]);
+    document.getElementById('intro').textContent = (first ? (o.customerName || '').split(' ')[0] + ', look' : 'Look') + ' over every detail below. Once you approve, we start making your ring just for you.';
+    var approve = '<div class="card" id="approveCard"><h2><small>Step 2</small>Approve your design</h2>' +
+      '<label class="agree"><input type="checkbox" class="ag"><span>Every detail above is correct, including my <strong>ring size</strong>. Changes after approval may add cost and time.</span></label>' +
+      '<label class="agree"><input type="checkbox" class="ag"><span>My ring is <strong>custom made just for me</strong>, so it is final sale once approved, as described in the <a href="policies.html" target="_blank">Hidden Gem Policies</a>.</span></label>' +
+      '<label class="agree"><input type="checkbox" class="ag"><span>I understand the delivery estimate above, that my ring ships <strong>fully insured with an adult signature</strong>, and that monthly payments are approved and set by the lender.</span></label>' +
       '<label class="field"><span>Type your full name to sign</span><input id="sig" type="text" autocomplete="name" placeholder="' + esc(o.customerName) + '" maxlength="120"></label>' +
-      '<button class="btn" id="approveBtn" type="button" disabled>Approve My Design</button>' +
-      '<p class="status" id="status" role="status" aria-live="polite"></p>';
-    var agree = document.getElementById('agree'), sig = document.getElementById('sig'), btn = document.getElementById('approveBtn'), st = document.getElementById('status');
-    function check() { btn.disabled = !(agree.checked && sig.value.trim().length >= 3); }
-    agree.addEventListener('change', check); sig.addEventListener('input', check);
+      '<button class="btn center" id="approveBtn" type="button" disabled>Approve my ring</button>' +
+      '<p class="status" id="status" role="status" aria-live="polite"></p></div>';
+    shell(o, approve, '');
+    var ags = Array.prototype.slice.call(document.querySelectorAll('.ag')), sig = document.getElementById('sig'), btn = document.getElementById('approveBtn'), st = document.getElementById('status');
+    function check() { var ok = ags.every(function (a) { return a.checked; }) && sig.value.trim().length >= 3; btn.disabled = !ok; if (ok) step(2); }
+    ags.forEach(function (a) { a.addEventListener('change', check); }); sig.addEventListener('input', check);
     btn.addEventListener('click', function () {
       btn.disabled = true; st.className = 'status'; st.textContent = 'Saving your approval...';
       var delays = [0, 2000, 5000, 10000, 20000], attempt = 0;
       (function go() {
-        fetch(API + '/order/' + o.id + '/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: sig.value.trim(), agree: agree.checked }), keepalive: true })
+        fetch(API + '/order/' + o.id + '/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: sig.value.trim(), agree: true, extra: true }), keepalive: true })
           .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
           .then(function (res) {
-            if (res.j.ok) { renderApproved(res.j.order, img); return; }
+            if (res.j.ok) { renderApproved(res.j.order); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
             if (res.r.status === 400) { st.className = 'status err'; st.textContent = res.j.error; check(); return; }
             again();
           }).catch(again);
@@ -116,30 +226,53 @@
     });
   }
 
-  function renderApproved(o, img) {
-    document.getElementById('intro').textContent = 'Thank you! Your design is approved and we are starting on your ring.';
-    var payBlock, total = cents(o.price), paid = o.amountPaidCents || 0;
+  function renderApproved(o) {
+    var p = cents(o.price), paid = o.amountPaidCents || 0;
+    var signed = '<div class="signed"><span class="badge">Approved</span><span>Signed by <strong>' + esc(o.approval.name) + '</strong> · ' + esc(when(o.approval.at)) + '</span></div>';
+    var pay;
     if (o.paidInFull) {
-      payBlock = '<div class="approved" style="margin-top:18px"><span class="badge">Paid in Full</span><p>Thank you. Your ring is officially in the works.</p></div>';
+      step(4);
+      document.getElementById('title').innerHTML = 'Your Ring Is <em>Locked In</em>';
+      document.getElementById('intro').textContent = 'Thank you! Your payment is complete and your ring is officially in the works. We will keep you updated every step of the way.';
+      pay = '<div class="card" id="payCard">' + signed + '<span class="badge">' + (o.plan === 'finance' ? 'Financed' : 'Paid in full') + '</span><p style="font-size:18px;line-height:1.5;margin:12px 0 0">We received your payment. Your ring specialist will text you when production starts.</p></div>';
     } else if (o.paid) {
-      payBlock = '<div class="approved" style="margin-top:18px"><span class="badge">Deposit Paid</span><p>We received ' + money(paid) + '. The remaining ' + money(total - paid) + ' is due before your ring ships.</p></div>' +
-        '<button class="btn" type="button" data-plan="balance">Pay remaining ' + money(total - paid) + '</button><p class="status" id="payStatus" role="status" aria-live="polite"></p>';
+      step(3);
+      var due = p + (o.taxCents || 0);
+      pay = '<div class="card" id="payCard">' + signed + '<span class="badge">Deposit paid</span><p style="font-size:18px;line-height:1.5">We received ' + money(paid) + '. The remaining ' + money(due - paid) + ' is due before your ring ships.</p>' +
+        '<button class="btn" type="button" data-plan="balance"><span>Pay remaining balance</span><span class="amt">' + money(due - paid) + '</span></button><p class="status" id="payStatus" role="status" aria-live="polite"></p></div>';
     } else {
-      payBlock = '<p class="fine" style="font-size:15px;margin-top:22px;color:var(--brown-dark)"><strong>How would you like to pay?</strong></p>' +
-        '<button class="btn" type="button" data-plan="finance">Monthly payments · ' + money(total) + '</button>' +
-        '<button class="btn" type="button" data-plan="full" style="background:#fff;color:var(--brown-dark);border:1.5px solid var(--brown-dark);box-shadow:none;margin-top:12px">Pay in full · ' + money(total) + '</button>' +
-        '<button class="btn" type="button" data-plan="deposit" style="background:#fff;color:var(--brown-dark);border:1.5px solid var(--brown-dark);box-shadow:none;margin-top:12px">50% deposit · ' + money(Math.round(total / 2)) + '</button>' +
-        '<p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
-        '<p class="fine">Secure checkout by Stripe. Monthly payments are offered by our lending partners and subject to approval. Hidden Gem never asks for your Social Security number, income or bank details.</p>';
+      step(3);
+      document.getElementById('title').innerHTML = 'Lock In <em>Your Ring</em>';
+      document.getElementById('intro').textContent = 'Your design is approved. Choose how you would like to pay and we start making your ring.';
+      var plans = o.plans || ['finance', 'full', 'deposit'];
+      var stateSel = o.taxByState ? '<label class="lbl" for="state">Where will we deliver your ring?</label><select id="state"><option value="">Choose a state</option>' + STATES.map(function (s) { return '<option value="' + s[0] + '"' + (o.shipState === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select><p class="note">Texas deliveries include 8.25% Texas sales tax. Your shipping address is confirmed at checkout.</p>' : '';
+      var btns = '';
+      if (plans.indexOf('finance') > -1) btns += '<button class="btn" type="button" data-plan="finance"><span>Monthly payments<small>Affirm or Klarna · subject to approval</small></span><span class="amt" data-amt="full"></span></button>';
+      if (plans.indexOf('full') > -1) btns += '<button class="btn ghost" type="button" data-plan="full"><span>Pay in full<small>Card, Apple Pay or Cash App</small></span><span class="amt" data-amt="full"></span></button>';
+      if (plans.indexOf('deposit') > -1) btns += '<button class="btn ghost" type="button" data-plan="deposit"><span>50% deposit<small>Balance due before shipping</small></span><span class="amt" data-amt="half"></span></button>';
+      pay = '<div class="card" id="payCard">' + signed + '<h2><small>Step 3</small>Lock in your ring</h2>' + stateSel +
+        '<div id="payBtns">' + btns + '</div><p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
+        '<div class="lock">' + ICON.lock + 'Secure checkout by Stripe</div>' +
+        '<p class="note" style="text-align:center">Monthly payments are offered by our lending partners and subject to approval. Hidden Gem never asks for your Social Security number, income or bank details.</p></div>';
     }
-    card.innerHTML = '<div class="approved"><span class="badge">Approved</span><p>Signed by <strong>' + esc(o.approval.name) + '</strong></p><p>' + esc(when(o.approval.at)) + '</p></div>' + img + specs(o) + payBlock +
-      '<p class="fine">A copy of this approval was saved and sent to Hidden Gem and to your email if you gave us one.</p>';
-    card.querySelectorAll('[data-plan]').forEach(function (payBtn) {
+    shell(o, pay, '');
+    var stSel = document.getElementById('state');
+    function taxFor() { return o.taxByState ? (stSel && stSel.value === 'TX' ? Math.round(p * (o.taxRate || 0.0825)) : (stSel && stSel.value ? 0 : null)) : 0; }
+    function refresh() {
+      var t = taxFor(), tot = p + (t || 0);
+      document.getElementById('priceBox').innerHTML = priceHtml(o, o.taxByState ? t : null);
+      document.querySelectorAll('[data-amt]').forEach(function (el) { el.textContent = money(el.dataset.amt === 'half' ? Math.round(tot / 2) : tot); });
+      var need = o.taxByState && !o.paid && !(stSel && stSel.value);
+      document.querySelectorAll('#payBtns [data-plan]').forEach(function (b) { b.disabled = need; });
+    }
+    if (stSel) stSel.addEventListener('change', refresh);
+    if (!o.paidInFull) refresh();
+    app.querySelectorAll('[data-plan]').forEach(function (payBtn) {
       payBtn.addEventListener('click', function () {
-        payBtn.disabled = true;
         var st = document.getElementById('payStatus');
-        st.className = 'status'; st.textContent = 'Opening secure checkout...';
-        fetch(API + '/order/' + o.id + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: payBtn.dataset.plan }) })
+        if (o.taxByState && !o.paid && !(stSel && stSel.value)) { st.className = 'status err'; st.textContent = 'Please choose your delivery state first.'; return; }
+        payBtn.disabled = true; st.className = 'status'; st.textContent = 'Opening secure checkout...';
+        fetch(API + '/order/' + o.id + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: payBtn.dataset.plan, state: stSel ? stSel.value : '' }) })
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (j.ok && j.url) { location.href = j.url; return; }
@@ -149,17 +282,14 @@
           .catch(function () { st.className = 'status err'; st.textContent = 'Could not start checkout. Please call (832) 743-7657.'; payBtn.disabled = false; });
       });
     });
-    // Returning from a successful Stripe Checkout: the webhook usually marks
-    // the order paid within a second or two, just ahead of this redirect —
-    // poll briefly so the "Deposit Paid" badge shows without a manual refresh.
     if (!o.paid && params.get('paid') === '1') {
       var tries = 0;
       (function poll() {
         tries++;
-        if (tries > 6) return;
+        if (tries > 8) return;
         setTimeout(function () {
           fetch(API + '/order/' + o.id).then(function (r) { return r.json(); }).then(function (j) {
-            if (j.ok && j.order.paid) { renderApproved(j.order, img); } else { poll(); }
+            if (j.ok && j.order.paid) { renderApproved(j.order); } else { poll(); }
           }).catch(poll);
         }, 1500);
       })();

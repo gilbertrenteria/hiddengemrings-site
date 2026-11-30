@@ -37,6 +37,18 @@ const SITE = 'https://hiddengemrings.com';
 // eligible orders once turned on in Stripe Dashboard > Settings > Payment methods.
 const STRIPE_API = 'https://api.stripe.com/v1';
 const DEPOSIT_RATE = 0.5; // 50% non-refundable deposit, matches site policy
+// Texas sales tax for rings delivered in Texas (Houston combined rate, the state's max).
+const TX_TAX_RATE = 0.0825;
+const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
+// Per-order payment plans (o.plans). Empty = all three classic plans.
+function orderPlans(o) {
+  const p = String(o.plans || '').split(',').map((x) => x.trim()).filter((x) => ['finance', 'full', 'deposit'].includes(x));
+  return p.length ? p : ['finance', 'full', 'deposit'];
+}
+function orderTaxCents(o, state) {
+  return o.taxByState && state === 'TX' ? Math.round((orderTotalCents(o) || 0) * TX_TAX_RATE) : 0;
+}
+function orderDueCents(o) { return (orderTotalCents(o) || 0) + (o.taxCents || 0); }
 
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.has(origin) ? origin : 'https://hiddengemrings.com';
@@ -892,12 +904,21 @@ async function handleOrderCheckout(id, fields, env, origin) {
   if (!o.approval) return json({ ok: false, error: 'Please approve your design first.' }, 400, origin);
   if (o.paidInFull) return json({ ok: true, alreadyPaid: true }, 200, origin);
 
-  const totalCents = orderTotalCents(o);
-  if (!totalCents) return json({ ok: false, error: `We could not read the price on this order. Please call ${PUBLIC_PHONE}.` }, 400, origin);
+  if (!orderTotalCents(o)) return json({ ok: false, error: `We could not read the price on this order. Please call ${PUBLIC_PHONE}.` }, 400, origin);
+  // Texas sales tax: the customer picks the delivery state before paying.
+  if (o.taxByState && !o.paid) {
+    const st = String((fields && fields.state) || '').toUpperCase().trim();
+    if (!US_STATES.includes(st)) return json({ ok: false, error: 'Please choose the state your ring will be delivered to.' }, 400, origin);
+    o.shipState = st;
+    o.taxCents = orderTaxCents(o, st);
+    await env.IG_KV.put(key, JSON.stringify(o));
+  }
+  const totalCents = orderDueCents(o);
   const depositCents = Math.round(totalCents * DEPOSIT_RATE);
-  let plan = String((fields && fields.plan) || 'deposit');
+  let plan = String((fields && fields.plan) || orderPlans(o)[0]);
   if (o.paid) plan = 'balance'; // deposit already in: only the balance is left
-  if (!['full', 'finance', 'deposit', 'balance'].includes(plan)) plan = 'deposit';
+  if (!['full', 'finance', 'deposit', 'balance'].includes(plan)) plan = orderPlans(o)[0];
+  if (plan !== 'balance' && !orderPlans(o).includes(plan)) return json({ ok: false, error: 'That payment option is not available for this order.' }, 400, origin);
   const amount = plan === 'full' || plan === 'finance' ? totalCents : plan === 'deposit' ? depositCents : totalCents - (o.amountPaidCents || depositCents);
   if (amount < 50) return json({ ok: false, error: 'Nothing left to pay on this order.' }, 400, origin);
   const label = plan === 'finance' ? 'Monthly payments' : plan === 'full' ? 'Paid in full' : plan === 'deposit' ? '50% deposit' : 'Remaining balance';
@@ -911,14 +932,14 @@ async function handleOrderCheckout(id, fields, env, origin) {
     customer_email: o.customerEmail || undefined,
     success_url: `${SITE}/${page}?id=${o.id}&paid=1`,
     cancel_url: `${SITE}/${page}?id=${o.id}`,
-    metadata: { order_id: o.id, plan },
-    payment_intent_data: { metadata: { order_id: o.id, plan }, description: `Hidden Gem ${label} — ${o.ring || 'custom ring'} (Order ${o.id})` },
+    metadata: { order_id: o.id, plan, ship_state: o.shipState || '' },
+    payment_intent_data: { metadata: { order_id: o.id, plan, ship_state: o.shipState || '' }, description: `Hidden Gem ${label} — ${o.ring || 'custom ring'} (Order ${o.id})` },
     line_items: [{
       quantity: 1,
       price_data: {
         currency: 'usd',
         unit_amount: amount,
-        product_data: { name: `Hidden Gem — ${label} — ${o.ring || 'custom ring'}`, description: `Order ${o.id} · ${o.customerName}` },
+        product_data: { name: `Hidden Gem — ${label} — ${o.ring || 'custom ring'}`, description: `Order ${o.id} · ${o.customerName}` + (o.taxCents ? ` · includes Texas sales tax ${money(o.taxCents)}` : '') },
       },
     }],
   };
@@ -962,16 +983,20 @@ async function handleStripeWebhook(request, env) {
         o.paidAt = o.paidAt || Date.now();
         o.stripeSessionId = session.id;
         o.plan = o.plan && plan === 'balance' ? o.plan : plan;
-        if (plan === 'full' || plan === 'finance' || plan === 'balance' || o.amountPaidCents >= (orderTotalCents(o) || Infinity)) o.paidInFull = true;
+        if (plan === 'full' || plan === 'finance' || plan === 'balance' || o.amountPaidCents >= (orderDueCents(o) || Infinity)) o.paidInFull = true;
+        const shipTo = (session.shipping_details && session.shipping_details.address) || (session.collected_information && session.collected_information.shipping_details && session.collected_information.shipping_details.address) || null;
+        if (shipTo) o.shipAddress = shipTo;
+        o.stateMismatch = !!(o.taxByState && shipTo && shipTo.state && o.shipState && String(shipTo.state).toUpperCase() !== o.shipState);
         await env.IG_KV.put(key, JSON.stringify(o));
         await markStage(env, o.leadId, plan === 'deposit' ? 'Deposit paid' : plan === 'finance' ? 'Financed' : 'Paid in full');
-        const total = orderTotalCents(o) || 0;
+        const total = orderDueCents(o) || 0;
         const left = Math.max(0, total - o.amountPaidCents);
+        const taxNote = o.taxByState ? `<p>Delivery state picked: <strong>${escapeHtml(o.shipState || 'n/a')}</strong> · Texas sales tax charged ${money(o.taxCents || 0)}${o.stateMismatch ? ` · <strong style="color:#b42318">CHECK TAX: Stripe shipping state is ${escapeHtml(String(shipTo.state))}</strong>` : ''}</p>` : '';
         const what = plan === 'finance' ? 'FINANCED IN FULL' : plan === 'full' ? 'PAID IN FULL' : plan === 'deposit' ? 'DEPOSIT PAID' : 'BALANCE PAID';
         await sendEmail(env, {
           to: [OWNER_ADDRESS, TO_ADDRESS],
           subject: `${what}: ${o.customerName} paid ${money(session.amount_total)} (${o.ring})`,
-          html: `<div style="font-family:Arial,sans-serif;max-width:560px"><div style="display:inline-block;background:#1f7a3a;color:#fff;font-weight:700;padding:6px 12px;border-radius:6px;letter-spacing:.06em">${what}</div><h2 style="margin:14px 0 6px">${escapeHtml(o.customerName)} paid ${money(session.amount_total)}</h2><p>${escapeHtml(o.ring)} · ${escapeHtml(o.metal || '')} · size ${escapeHtml(o.size || 'n/a')}</p><p>Order total ${money(total)} · paid so far ${money(o.amountPaidCents)} · <strong>${left ? 'balance due before shipping ' + money(left) : 'nothing left to pay'}</strong></p><p>Financing or card is shown in Stripe: <a href="https://dashboard.stripe.com/payments">dashboard.stripe.com/payments</a></p><p style="color:#777;font-size:13px">Order ${o.id} · Stripe session ${escapeHtml(session.id)}</p></div>`,
+          html: `<div style="font-family:Arial,sans-serif;max-width:560px"><div style="display:inline-block;background:#1f7a3a;color:#fff;font-weight:700;padding:6px 12px;border-radius:6px;letter-spacing:.06em">${what}</div><h2 style="margin:14px 0 6px">${escapeHtml(o.customerName)} paid ${money(session.amount_total)}</h2><p>${escapeHtml(o.ring)} · ${escapeHtml(o.metal || '')} · size ${escapeHtml(o.size || 'n/a')}</p><p>Order total ${money(total)} · paid so far ${money(o.amountPaidCents)} · <strong>${left ? 'balance due before shipping ' + money(left) : 'nothing left to pay'}</strong></p>${taxNote}<p>Financing or card is shown in Stripe: <a href="https://dashboard.stripe.com/payments">dashboard.stripe.com/payments</a></p><p style="color:#777;font-size:13px">Order ${o.id} · Stripe session ${escapeHtml(session.id)}</p></div>`,
         });
       }
     }
@@ -994,7 +1019,9 @@ function publicOrder(o) {
   return {
     id: o.id, customerName: o.customerName, ring: o.ring, metal: o.metal, stone: o.stone,
     size: o.size, engraving: o.engraving, price: o.price, payment: o.payment, notes: o.notes,
-    hasImage: !!o.hasImage, delivery: o.ready ? 'Ships within 3 to 5 business days after payment' : 'Within 6 weeks of approval and completed payment or financing',
+    hasImage: !!o.hasImage, delivery: o.deliveryText || (o.ready ? 'Ships within 3 to 5 business days after payment' : 'Within 6 weeks of approval and completed payment or financing'),
+    listPrice: o.listPrice || '', promo: o.promo || '', certificate: o.certificate || '', included: o.included || '',
+    plans: orderPlans(o), taxByState: !!o.taxByState, taxRate: TX_TAX_RATE, shipState: o.shipState || '', taxCents: o.taxCents || 0,
     createdAt: o.createdAt, approved: !!o.approval,
     approval: o.approval ? { name: o.approval.name, at: o.approval.at } : null,
     paid: !!o.paid, paidInFull: !!o.paidInFull, plan: o.plan || '', amountPaidCents: o.amountPaidCents || 0,
@@ -1112,6 +1139,9 @@ async function handleOrderCreate(fields, env, origin, url) {
     customerName: s('customerName', 120), customerPhone: s('customerPhone', 40), customerEmail: s('customerEmail', 160),
     ring: s('ring', 120), metal: s('metal', 60), stone: s('stone', 300), size: s('size', 20),
     engraving: s('engraving', 120), price: s('price', 40), payment: s('payment', 60), notes: s('notes', 800),
+    listPrice: s('listPrice', 40), promo: s('promo', 80), deliveryText: s('deliveryText', 160),
+    certificate: s('certificate', 120), plans: s('plans', 40), taxByState: fields.taxByState === true || fields.taxByState === 'true',
+    included: s('included', 600), imageUrl: /^https:\/\//.test(s('imageUrl', 400)) ? s('imageUrl', 400) : '',
     createdAt: Date.now(), hasImage: false,
   };
   if (!order.customerName || !order.ring || !order.price) {
@@ -1171,15 +1201,19 @@ async function handleOrderApprove(id, fields, request, env, origin) {
       name: typed, agree: true, at: Date.now(),
       ip: request.headers.get('CF-Connecting-IP') || '',
       ua: (request.headers.get('User-Agent') || '').slice(0, 300),
-      terms: 'I approve this design, metal, stone, size and price. I understand this is a custom order made just for me and is final sale once approved, as described in the Hidden Gem Policies (hiddengemrings.com/policies.html).',
+      terms: 'I approve this design, metal, stone, size and price. I understand this is a custom order made just for me and is final sale once approved, as described in the Hidden Gem Policies (hiddengemrings.com/policies.html).' +
+        (fields.extra === true || fields.extra === 'true' ? ' I confirm my ring size and every detail above are correct, and that changes after approval may add cost and time. I understand the delivery estimate shown, that my ring ships fully insured with an adult signature required, and that monthly payments are approved and set by the lender, not Hidden Gem.' : ''),
     };
     await env.IG_KV.put(key, JSON.stringify(o));
   }
 
   const rows = [
     ['Ring', o.ring], ['Metal', o.metal], ['Stone', o.stone], ['Ring size', o.size],
-    ['Engraving', o.engraving || 'None'], ['Price', o.price], ['Payment', o.payment || 'n/a'],
-    ['Delivery', o.ready ? READY_DELIVERY : CUSTOM_DELIVERY],
+    ['Engraving', o.engraving || 'None'],
+    ...(o.certificate ? [['Certificate', o.certificate]] : []),
+    ...(o.listPrice ? [['Regular price', o.listPrice], ['Discount', o.promo || 'Holiday discount']] : []),
+    ['Price', o.price + (o.taxByState ? ' (plus Texas sales tax only if delivered in Texas)' : '')], ['Payment', o.payment || 'n/a'],
+    ['Delivery', o.deliveryText || (o.ready ? READY_DELIVERY : CUSTOM_DELIVERY)],
     ['Approved by (typed name)', o.approval.name], ['Approved at', chicagoTime(o.approval.at)],
     ['Agreement', o.approval.terms], ['Order ID', o.id],
   ];
