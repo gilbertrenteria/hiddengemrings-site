@@ -1203,7 +1203,7 @@ async function handleOrderApprove(id, fields, request, env, origin) {
       ip: request.headers.get('CF-Connecting-IP') || '',
       ua: (request.headers.get('User-Agent') || '').slice(0, 300),
       terms: 'I approve this design, metal, stone, size and price. I understand this is a custom order made just for me and is final sale once approved, as described in the Hidden Gem Policies (hiddengemrings.com/policies.html).' +
-        (fields.extra === true || fields.extra === 'true' ? ' I confirm my ring size and every detail above are correct, and that changes after approval may add cost and time. I understand the delivery estimate shown, that my ring ships fully insured with an adult signature required, and that monthly payments are approved and set by the lender, not Hidden Gem.' : ''),
+        (fields.extra === true || fields.extra === 'true' ? ' I confirm my ring size and every detail above are correct, and that changes after approval may add cost and time. I understand my diamond is reserved only once my order is placed (approved and paid or financed). I understand the delivery estimate shown, that my ring ships fully insured with an adult signature required, and that monthly payments are approved and set by the lender, not Hidden Gem.' : ''),
     };
     await env.IG_KV.put(key, JSON.stringify(o));
   }

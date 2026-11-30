@@ -173,6 +173,7 @@
     if (o.taxByState) h += '<div class="row"><span class="l">Texas sales tax' + (taxC ? ' (8.25%)' : '') + '</span><span id="taxV">' + (taxC == null ? 'Only if delivered in Texas' : money(taxC)) + '</span></div>';
     h += '<div class="row total"><span class="l">Your price</span><span class="v" id="totV">' + money(p + (taxC || 0)) + '</span></div>';
     if (lp > p) h += '<p class="note"><span class="pill">You save ' + money(lp - p) + '</span></p>';
+    if (!o.paid) h += '<p class="note">Your price is for one specific diamond. Diamonds sell to the first buyer, so yours is reserved once your order is placed (approved and paid or financed).</p>';
     return h + '</div>';
   }
 
@@ -217,7 +218,7 @@
     document.getElementById('intro').textContent = (first ? (o.customerName || '').split(' ')[0] + ', look' : 'Look') + ' over every detail below. Once you approve, we start making your ring just for you.';
     var approve = '<div class="card" id="approveCard"><h2><small>Step 2</small>Approve your design</h2>' +
       '<label class="agree"><input type="checkbox" class="ag"><span>Every detail above is correct, including my <strong>ring size</strong>. Changes after approval may add cost and time.</span></label>' +
-      '<label class="agree"><input type="checkbox" class="ag"><span>My ring is <strong>custom made just for me</strong>, so it is final sale once approved, as described in the <a href="policies.html" target="_blank">Hidden Gem Policies</a>.</span></label>' +
+      '<label class="agree"><input type="checkbox" class="ag"><span>My ring is <strong>custom made just for me</strong>, so it is final sale once approved, as described in the <a href="policies.html" target="_blank">Hidden Gem Policies</a>. My diamond is reserved only once my order is placed.</span></label>' +
       '<label class="agree"><input type="checkbox" class="ag"><span>I understand the delivery estimate above, that my ring ships <strong>fully insured with an adult signature</strong>, and that monthly payments are approved and set by the lender.</span></label>' +
       '<label class="field"><span>Type your full name to sign</span><input id="sig" type="text" autocomplete="name" placeholder="' + esc(o.customerName) + '" maxlength="120"></label>' +
       '<button class="btn center" id="approveBtn" type="button" disabled>Approve my ring</button>' +
