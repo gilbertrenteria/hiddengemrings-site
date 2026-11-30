@@ -48,6 +48,9 @@
   .price .total{border-top:1.5px solid var(--brown-dark);margin-top:6px;padding-top:14px;}
   .price .total .l{font-size:13px;font-weight:700;color:var(--brown-dark);letter-spacing:.12em;text-transform:uppercase;}
   .price .total .v{font-size:34px;font-weight:600;color:var(--brown-dark);}
+  .finstrip{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;max-width:780px;margin:-10px auto 26px;padding:11px 18px;border-radius:999px;background:#fff;border:1px solid var(--gold-soft);box-shadow:0 6px 20px rgba(66,53,41,.06);font-size:16.5px;text-align:center;}
+  .finstrip b{font-family:'Work Sans',sans-serif;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--brown-dark);padding:5px 10px;border-radius:999px;}
+  @media(max-width:600px){.finstrip{border-radius:18px;font-size:15.5px;margin:-12px 4px 20px;}}
   .leftcol{position:sticky;top:18px;}
   .leftcol .photo{position:static;}
   .fincard{display:flex;gap:16px;align-items:flex-start;margin-top:18px;padding:20px 22px;background:linear-gradient(135deg,#fff 0%,#FBF7EE 100%);border-color:var(--gold-soft);}
@@ -116,6 +119,7 @@
   <h1 id="title">Your Ring Is <em>Ready</em></h1>
   <p class="intro" id="intro">Look over every detail below. Once you approve, we start making your ring just for you.</p>
   <div class="steps noprint" id="steps"><span id="s1" class="on">1 · Review</span><span id="s2">2 · Approve</span><span id="s3">3 · Lock it in</span></div>
+  <div class="finstrip noprint hide" id="finstrip"></div>
   <div id="app"><div class="card"><p class="msg">Loading your ring...</p></div></div>
   <p class="fine">Questions before you approve? Call or text <a href="tel:+18327437657">(832) 743-7657</a> or email <a href="mailto:hello@hiddengemrings.com">hello@hiddengemrings.com</a>. Hidden Gem Engagement Rings LLC · Houston, Texas · <a href="policies.html" target="_blank">Policies, warranty and privacy</a></p>
 </main>
@@ -190,7 +194,6 @@
     app.innerHTML = '<div class="grid"><div>' +
       '<div class="leftcol">' +
       (src ? '<div class="card photo"><img src="' + src + '" alt="Your ring design"><p class="cap">Your ring · made just for you</p></div>' : '') +
-      ((o.plans || ['finance']).indexOf('finance') > -1 && !o.paidInFull ? '<div class="card fincard noprint"><div class="fi">' + ICON.card + '</div><div><strong>Monthly payments available</strong><span>Own your ring for ' + money(cents(o.price)) + ' and spread it over easy monthly payments with Affirm or Klarna. Choose your plan at checkout, subject to approval.</span></div></div>' : '') +
       '</div></div><div>' +
       '<div class="card"><h2><small>Your ring</small>' + esc(o.ring) + '</h2>' + specsHtml(o) + '</div>' +
       '<div class="card"><h2><small>Your price</small>Order total</h2><div id="priceBox">' + priceHtml(o, o.taxByState && o.shipState && o.approved ? o.taxCents : null) + '</div></div>' +
@@ -201,6 +204,9 @@
       '<p class="printonly fine">Order ' + esc(o.id) + (o.approval ? ' · Approved by ' + esc(o.approval.name) + ' on ' + esc(when(o.approval.at)) : '') + ' · Hidden Gem Engagement Rings LLC, Houston, Texas · (832) 743-7657</p>' +
       '</div></div>';
     var pb = document.getElementById('printBtn'); if (pb) pb.addEventListener('click', function () { window.print(); });
+    var fs = document.getElementById('finstrip');
+    if ((o.plans || ['finance']).indexOf('finance') > -1 && !o.paidInFull) { fs.innerHTML = '<b>Monthly payments</b><span>Spread your ' + money(cents(o.price)) + ' ring over easy monthly payments with Affirm or Klarna</span>'; fs.classList.remove('hide'); }
+    else fs.classList.add('hide');
   }
 
   function render(o) {
