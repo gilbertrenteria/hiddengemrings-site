@@ -79,6 +79,10 @@
   .marks button{font:600 12px 'Work Sans',sans-serif;background:#fff;border:1.5px solid var(--gold);color:var(--brown-dark);border-radius:999px;padding:7px 12px;cursor:pointer;}
   .marks button.done{background:var(--gold);color:#fff;}
   @media(max-width:640px){.tcount{grid-template-columns:repeat(2,1fr);}.trow{align-items:flex-start;}.grid{grid-template-columns:1fr;}.funnel{grid-template-columns:repeat(3,1fr);}.nav{flex-direction:column;align-items:flex-start;}}
+  .optlist{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+  label.opt{display:flex !important;align-items:center;gap:10px;font-size:15px;text-transform:none;letter-spacing:0;margin:0;}
+  label.opt input[type=checkbox]{width:18px !important;height:18px !important;min-width:18px;margin:0;padding:0;flex:0 0 auto;}
+  label.opt small{color:#888;font-size:13px;}
 </style>
 </head>
 <body>
@@ -126,11 +130,13 @@
         <label class="full"><span>Delivery shown to customer (optional)</span><input id="deliveryText" placeholder="About 30 days after your ring is locked in"></label>
         <label class="full"><span>Included with the ring (optional, separate with |)</span><input id="included" placeholder="Leave empty for the standard list"></label>
         <div class="full"><label><span>Payment options shown</span></label>
-          <label style="display:inline-flex;gap:8px;margin-right:16px"><input type="checkbox" class="planBox" value="finance" checked> Monthly</label>
-          <label style="display:inline-flex;gap:8px;margin-right:16px"><input type="checkbox" class="planBox" value="full" checked> Pay in full</label>
-          <label style="display:inline-flex;gap:8px;margin-right:16px"><input type="checkbox" class="planBox" value="deposit" checked> 50% deposit <small style="color:#888">(turns off for natural diamonds)</small></label>
-          <label style="display:inline-flex;gap:8px"><input type="checkbox" class="planBox" value="hold"> $200 price hold <small style="color:#888">(hesitant buyers only, day 2 after the price)</small></label></div>
-        <div class="full"><label style="display:inline-flex;gap:8px"><input type="checkbox" id="taxByState" checked> Add 8.25% Texas sales tax when the customer picks Texas delivery</label></div>
+          <div class="optlist">
+          <label class="opt"><input type="checkbox" class="planBox" value="finance" checked> Monthly</label>
+          <label class="opt"><input type="checkbox" class="planBox" value="full" checked> Pay in full</label>
+          <label class="opt"><input type="checkbox" class="planBox" value="deposit" checked> 50% deposit <small>(turns off for natural diamonds)</small></label>
+          <label class="opt"><input type="checkbox" class="planBox" value="hold"> $200 price hold <small>(hesitant buyers only, day 2 after the price)</small></label>
+          </div></div>
+        <div class="full"><label class="opt"><input type="checkbox" id="taxByState" checked> Add 8.25% Texas sales tax when the customer picks Texas delivery</label></div>
         <label class="full"><span>Design rendering or photo</span><input id="image" type="file" accept="image/*"><img id="preview" class="preview hide" alt=""></label>
       </div>
       <div class="row"><button class="btn" id="create" type="button">Create approval link</button></div>
