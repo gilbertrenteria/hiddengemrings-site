@@ -959,10 +959,15 @@ async function handleOrderCheckout(id, fields, env, origin) {
   // Affirm + Klarna, then Klarna alone (Affirm may still be in review),
   // then falls back to the normal checkout with every method.
   // The $200 price hold is paid by card (Apple Pay included) or Cash App, never financed.
-  const tries = plan === 'finance' ? [['affirm', 'klarna'], ['klarna'], null] : plan === 'hold' ? [['card', 'cashapp'], ['card']] : [null];
+  // Stripe now limits methods with allowed_payment_method_types / excluded_payment_method_types.
+  const tries = plan === 'finance'
+    ? [{ allowed_payment_method_types: ['affirm', 'klarna'] }, { allowed_payment_method_types: ['klarna'] }, null]
+    : plan === 'hold'
+      ? [{ allowed_payment_method_types: ['card', 'cashapp'] }, { allowed_payment_method_types: ['card'] }, { excluded_payment_method_types: ['affirm', 'klarna', 'afterpay_clearpay'] }]
+      : [null];
   let session;
-  for (const types of tries) {
-    session = await stripeRequest(env, '/checkout/sessions', types ? { ...base, payment_method_types: types } : base);
+  for (const extra of tries) {
+    session = await stripeRequest(env, '/checkout/sessions', extra ? { ...base, ...extra } : base);
     if (session.ok) break;
   }
   if (!session.ok) return json({ ok: false, error: session.error }, 502, origin);
