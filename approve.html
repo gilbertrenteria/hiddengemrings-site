@@ -63,6 +63,7 @@
   .finbox span{color:var(--ink);}
   .pill{display:inline-block;font-family:'Work Sans',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:var(--gold-soft);color:var(--brown-dark);padding:6px 11px;border-radius:999px;font-weight:600;}
   .note{font-family:'Work Sans',sans-serif;font-size:13px;color:var(--taupe-dark);line-height:1.55;margin:10px 0 0;}
+  .trust{font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:16px;line-height:1.6;color:var(--taupe-dark);margin:0 0 16px;padding:12px 16px;border-left:3px solid #b0925a;background:rgba(176,146,90,.06);border-radius:0 8px 8px 0;}
   ul.incl{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;}
   ul.incl li{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.35;}
   ul.incl li:before{content:"";flex:0 0 18px;height:18px;margin-top:3px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;}
@@ -256,6 +257,17 @@
       document.getElementById('title').innerHTML = 'Your Ring Is <em>Locked In</em>';
       document.getElementById('intro').textContent = 'Thank you! Your payment is complete and your ring is officially in the works. We will keep you updated every step of the way.';
       pay = '<div class="card" id="payCard">' + signed + '<span class="badge">' + (o.plan === 'finance' ? 'Financed' : 'Paid in full') + '</span><p style="font-size:18px;line-height:1.5;margin:12px 0 0">We received your payment. Your ring specialist will text you when production starts.</p></div>';
+    } else if (o.paid && o.plan === 'hold') {
+      step(3);
+      var dueH = p + (o.taxCents || 0), leftH = dueH - paid;
+      var byDate = o.holdUntil ? new Date(o.holdUntil).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+      document.getElementById('title').innerHTML = 'Your Price Is <em>Held</em>';
+      document.getElementById('intro').textContent = 'Thank you! Your price is held' + (byDate ? ' until ' + byDate : '') + '. Pay the rest whenever you are ready and we start making your ring.';
+      pay = '<div class="card" id="payCard">' + signed + '<span class="badge">Price held</span><p style="font-size:18px;line-height:1.5">We received your ' + money(paid) + ' price hold. It counts toward your ring. The remaining ' + money(leftH) + ' is due' + (byDate ? ' by <strong>' + esc(byDate) + '</strong>' : ' within 30 days') + ', and we start making your ring once it is paid.</p>' +
+        '<div id="payBtns"><button class="btn" type="button" data-plan="finance"><span>Monthly payments<small>Affirm or Klarna · subject to approval</small></span><span class="amt">' + money(leftH) + '</span></button>' +
+        '<button class="btn ghost" type="button" data-plan="full"><span>Pay the rest in full<small>Card, Apple Pay or Cash App</small></span><span class="amt">' + money(leftH) + '</span></button></div>' +
+        '<p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
+        '<p class="note" style="text-align:center">Your $200 price hold is fully refundable until your balance is paid and production starts.</p></div>';
     } else if (o.paid) {
       step(3);
       var due = p + (o.taxCents || 0);
@@ -271,7 +283,9 @@
       if (plans.indexOf('finance') > -1) btns += '<button class="btn" type="button" data-plan="finance"><span>Monthly payments<small>Affirm or Klarna · subject to approval</small></span><span class="amt" data-amt="full"></span></button>';
       if (plans.indexOf('full') > -1) btns += '<button class="btn ghost" type="button" data-plan="full"><span>Pay in full<small>Card, Apple Pay or Cash App</small></span><span class="amt" data-amt="full"></span></button>';
       if (plans.indexOf('deposit') > -1) btns += '<button class="btn ghost" type="button" data-plan="deposit"><span>50% deposit<small>Balance due before shipping</small></span><span class="amt" data-amt="half"></span></button>';
-      pay = '<div class="card" id="payCard">' + signed + '<h2><small>Step 3</small>Lock in your ring</h2>' + stateSel +
+      if (plans.indexOf('hold') > -1) btns += '<button class="btn ghost" type="button" data-plan="hold"><span>Hold my price for $200<small>Refundable · the rest is due within 30 days</small></span><span class="amt">' + money(o.holdCents || 20000) + '</span></button>';
+      pay = '<div class="card" id="payCard">' + signed + '<h2><small>Step 3</small>Lock in your ring</h2>' +
+        '<p class="trust">Your ring isn\'t pulled from a shelf. It\'s designed around your story and handcrafted with care, and nothing gets made until it feels exactly right to you.</p>' + stateSel +
         '<div id="payBtns">' + btns + '</div><p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
         '<div class="lock">' + ICON.lock + 'Secure checkout by Stripe</div>' +
         '<p class="note" style="text-align:center">Monthly payments are offered by our lending partners and subject to approval. Hidden Gem never asks for your Social Security number, income or bank details.</p></div>';

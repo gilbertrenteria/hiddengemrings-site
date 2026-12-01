@@ -37,12 +37,18 @@ const SITE = 'https://hiddengemrings.com';
 // eligible orders once turned on in Stripe Dashboard > Settings > Payment methods.
 const STRIPE_API = 'https://api.stripe.com/v1';
 const DEPOSIT_RATE = 0.5; // 50% non-refundable deposit, matches site policy
+// $200 price hold: offered only to hesitant buyers (turned on per order in /admin).
+// Holds the quoted price for 30 days, counts toward the total, refundable until
+// the balance is paid and production starts. Nothing is made on the hold alone.
+const HOLD_CENTS = 20000;
+const HOLD_DAYS = 30;
 // Texas sales tax for rings delivered in Texas (Houston combined rate, the state's max).
 const TX_TAX_RATE = 0.0825;
 const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
 // Per-order payment plans (o.plans). Empty = all three classic plans.
+// 'hold' (the $200 price hold) is never on by default.
 function orderPlans(o) {
-  const p = String(o.plans || '').split(',').map((x) => x.trim()).filter((x) => ['finance', 'full', 'deposit'].includes(x));
+  const p = String(o.plans || '').split(',').map((x) => x.trim()).filter((x) => ['finance', 'full', 'deposit', 'hold'].includes(x));
   return p.length ? p : ['finance', 'full', 'deposit'];
 }
 function orderTaxCents(o, state) {
@@ -916,12 +922,18 @@ async function handleOrderCheckout(id, fields, env, origin) {
   const totalCents = orderDueCents(o);
   const depositCents = Math.round(totalCents * DEPOSIT_RATE);
   let plan = String((fields && fields.plan) || orderPlans(o)[0]);
-  if (o.paid) plan = 'balance'; // deposit already in: only the balance is left
-  if (!['full', 'finance', 'deposit', 'balance'].includes(plan)) plan = orderPlans(o)[0];
-  if (plan !== 'balance' && !orderPlans(o).includes(plan)) return json({ ok: false, error: 'That payment option is not available for this order.' }, 400, origin);
-  const amount = plan === 'full' || plan === 'finance' ? totalCents : plan === 'deposit' ? depositCents : totalCents - (o.amountPaidCents || depositCents);
+  // Something is already paid: only the rest is left. After a $200 price hold
+  // the rest can be paid in full or with monthly payments.
+  const afterHold = o.paid && o.plan === 'hold';
+  if (o.paid) plan = afterHold && (plan === 'finance' || plan === 'full') ? plan : 'balance';
+  if (!['full', 'finance', 'deposit', 'hold', 'balance'].includes(plan)) plan = orderPlans(o)[0];
+  if (!o.paid && plan !== 'balance' && !orderPlans(o).includes(plan)) return json({ ok: false, error: 'That payment option is not available for this order.' }, 400, origin);
+  if (!o.paid && plan === 'hold' && totalCents <= HOLD_CENTS) return json({ ok: false, error: 'That payment option is not available for this order.' }, 400, origin);
+  const amount = o.paid ? totalCents - (o.amountPaidCents || depositCents)
+    : plan === 'full' || plan === 'finance' ? totalCents : plan === 'deposit' ? depositCents : plan === 'hold' ? HOLD_CENTS : totalCents - (o.amountPaidCents || depositCents);
   if (amount < 50) return json({ ok: false, error: 'Nothing left to pay on this order.' }, 400, origin);
-  const label = plan === 'finance' ? 'Monthly payments' : plan === 'full' ? 'Paid in full' : plan === 'deposit' ? '50% deposit' : 'Remaining balance';
+  const label = o.paid ? (plan === 'finance' ? 'Remaining balance (monthly payments)' : 'Remaining balance')
+    : plan === 'finance' ? 'Monthly payments' : plan === 'full' ? 'Paid in full' : plan === 'deposit' ? '50% deposit' : plan === 'hold' ? '$200 price hold' : 'Remaining balance';
   const page = o.options ? 'rings' : 'approve';
 
   const base = {
@@ -983,20 +995,22 @@ async function handleStripeWebhook(request, env) {
         o.paidAt = o.paidAt || Date.now();
         o.stripeSessionId = session.id;
         o.plan = o.plan && plan === 'balance' ? o.plan : plan;
+        if (plan === 'hold') o.holdUntil = Date.now() + HOLD_DAYS * 86400000;
         if (plan === 'full' || plan === 'finance' || plan === 'balance' || o.amountPaidCents >= (orderDueCents(o) || Infinity)) o.paidInFull = true;
         const shipTo = (session.shipping_details && session.shipping_details.address) || (session.collected_information && session.collected_information.shipping_details && session.collected_information.shipping_details.address) || null;
         if (shipTo) o.shipAddress = shipTo;
         o.stateMismatch = !!(o.taxByState && shipTo && shipTo.state && o.shipState && String(shipTo.state).toUpperCase() !== o.shipState);
         await env.IG_KV.put(key, JSON.stringify(o));
-        await markStage(env, o.leadId, plan === 'deposit' ? 'Deposit paid' : plan === 'finance' ? 'Financed' : 'Paid in full');
+        await markStage(env, o.leadId, plan === 'deposit' ? 'Deposit paid' : plan === 'hold' ? 'Price held' : plan === 'finance' ? 'Financed' : 'Paid in full');
         const total = orderDueCents(o) || 0;
         const left = Math.max(0, total - o.amountPaidCents);
         const taxNote = o.taxByState ? `<p>Delivery state picked: <strong>${escapeHtml(o.shipState || 'n/a')}</strong> · Texas sales tax charged ${money(o.taxCents || 0)}${o.stateMismatch ? ` · <strong style="color:#b42318">CHECK TAX: Stripe shipping state is ${escapeHtml(String(shipTo.state))}</strong>` : ''}</p>` : '';
-        const what = plan === 'finance' ? 'FINANCED IN FULL' : plan === 'full' ? 'PAID IN FULL' : plan === 'deposit' ? 'DEPOSIT PAID' : 'BALANCE PAID';
+        const what = plan === 'finance' ? 'FINANCED IN FULL' : plan === 'full' ? 'PAID IN FULL' : plan === 'deposit' ? 'DEPOSIT PAID' : plan === 'hold' ? 'PRICE HOLD PAID' : 'BALANCE PAID';
+        const holdNote = plan === 'hold' ? `<p><strong>$200 price hold.</strong> Do not start production. The balance of ${money(left)} is due by ${new Date(o.holdUntil).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' })}. The hold is refundable until the balance is paid and production starts.</p>` : '';
         await sendEmail(env, {
           to: [OWNER_ADDRESS, TO_ADDRESS],
           subject: `${what}: ${o.customerName} paid ${money(session.amount_total)} (${o.ring})`,
-          html: `<div style="font-family:Arial,sans-serif;max-width:560px"><div style="display:inline-block;background:#1f7a3a;color:#fff;font-weight:700;padding:6px 12px;border-radius:6px;letter-spacing:.06em">${what}</div><h2 style="margin:14px 0 6px">${escapeHtml(o.customerName)} paid ${money(session.amount_total)}</h2><p>${escapeHtml(o.ring)} · ${escapeHtml(o.metal || '')} · size ${escapeHtml(o.size || 'n/a')}</p><p>Order total ${money(total)} · paid so far ${money(o.amountPaidCents)} · <strong>${left ? 'balance due before shipping ' + money(left) : 'nothing left to pay'}</strong></p>${taxNote}<p>Financing or card is shown in Stripe: <a href="https://dashboard.stripe.com/payments">dashboard.stripe.com/payments</a></p><p style="color:#777;font-size:13px">Order ${o.id} · Stripe session ${escapeHtml(session.id)}</p></div>`,
+          html: `<div style="font-family:Arial,sans-serif;max-width:560px"><div style="display:inline-block;background:#1f7a3a;color:#fff;font-weight:700;padding:6px 12px;border-radius:6px;letter-spacing:.06em">${what}</div><h2 style="margin:14px 0 6px">${escapeHtml(o.customerName)} paid ${money(session.amount_total)}</h2><p>${escapeHtml(o.ring)} · ${escapeHtml(o.metal || '')} · size ${escapeHtml(o.size || 'n/a')}</p><p>Order total ${money(total)} · paid so far ${money(o.amountPaidCents)} · <strong>${left ? (plan === 'hold' ? 'balance due before production ' : 'balance due before shipping ') + money(left) : 'nothing left to pay'}</strong></p>${holdNote}${taxNote}<p>Financing or card is shown in Stripe: <a href="https://dashboard.stripe.com/payments">dashboard.stripe.com/payments</a></p><p style="color:#777;font-size:13px">Order ${o.id} · Stripe session ${escapeHtml(session.id)}</p></div>`,
         });
       }
     }
@@ -1024,7 +1038,7 @@ function publicOrder(o) {
     plans: orderPlans(o), taxByState: !!o.taxByState, taxRate: TX_TAX_RATE, shipState: o.shipState || '', taxCents: o.taxCents || 0,
     createdAt: o.createdAt, approved: !!o.approval,
     approval: o.approval ? { name: o.approval.name, at: o.approval.at } : null,
-    paid: !!o.paid, paidInFull: !!o.paidInFull, plan: o.plan || '', amountPaidCents: o.amountPaidCents || 0,
+    paid: !!o.paid, paidInFull: !!o.paidInFull, plan: o.plan || '', amountPaidCents: o.amountPaidCents || 0, holdUntil: o.holdUntil || 0, holdCents: HOLD_CENTS,
     payPref: o.payPref || '', ready: !!o.ready,
     options: o.options ? o.options.map((x, i) => ({ i, name: x.name, metal: x.metal, stone: x.stone, price: x.price, ready: !!x.ready, noResize: !!x.noResize, hasImage: !!x.hasImage, imageUrl: x.imageUrl || '' })) : null,
     imageUrl: o.imageUrl || '',
@@ -1253,7 +1267,7 @@ async function handleOrderApprove(id, fields, request, env, origin) {
 
 // === Customer journey ===
 // One timeline per lead so every link knows where the customer is.
-const STAGES = ['Form sent', 'Call booked', 'Called', 'Intro opened', 'Loved rings', 'Options sent', 'Options opened', 'Ring picked', 'Approved', 'Deposit paid', 'Financed', 'Paid in full', 'In production', 'Shipped', 'Delivered', 'Not ready', 'Lost'];
+const STAGES = ['Form sent', 'Call booked', 'Called', 'Intro opened', 'Loved rings', 'Options sent', 'Options opened', 'Ring picked', 'Approved', 'Price held', 'Deposit paid', 'Financed', 'Paid in full', 'In production', 'Shipped', 'Delivered', 'Not ready', 'Lost'];
 // Any stage name is kept (portal and mockup stages included). STAGES is only the classic order.
 function stampStage(lead, stage) {
   stage = String(stage || '').replace(/[<>]/g, '').trim().slice(0, 40);
