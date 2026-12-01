@@ -958,7 +958,8 @@ async function handleOrderCheckout(id, fields, env, origin) {
   // Monthly payments: show only the financing options at checkout. Tries
   // Affirm + Klarna, then Klarna alone (Affirm may still be in review),
   // then falls back to the normal checkout with every method.
-  const tries = plan === 'finance' ? [['affirm', 'klarna'], ['klarna'], null] : [null];
+  // The $200 price hold is paid by card (Apple Pay included) or Cash App, never financed.
+  const tries = plan === 'finance' ? [['affirm', 'klarna'], ['klarna'], null] : plan === 'hold' ? [['card', 'cashapp'], ['card']] : [null];
   let session;
   for (const types of tries) {
     session = await stripeRequest(env, '/checkout/sessions', types ? { ...base, payment_method_types: types } : base);
