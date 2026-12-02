@@ -263,7 +263,7 @@
       var byDate = o.holdUntil ? new Date(o.holdUntil).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
       document.getElementById('title').innerHTML = 'Your Price Is <em>Held</em>';
       document.getElementById('intro').textContent = 'Thank you! Your price is held' + (byDate ? ' until ' + byDate : '') + '. Pay the rest whenever you are ready and we start making your ring.';
-      pay = '<div class="card" id="payCard">' + signed + '<span class="badge">Price held</span><p style="font-size:18px;line-height:1.5">We received your ' + money(paid) + ' price hold. It counts toward your ring. The remaining ' + money(leftH) + ' is due' + (byDate ? ' by <strong>' + esc(byDate) + '</strong>' : ' within 30 days') + ', and we start making your ring once it is paid.</p>' +
+      pay = '<div class="card" id="payCard">' + signed + '<span class="badge">Price held</span><p style="font-size:18px;line-height:1.5">We received your ' + money(paid) + ' price hold. It counts toward your ring. The remaining ' + money(leftH) + ' is due' + (byDate ? ' by <strong>' + esc(byDate) + '</strong>' : ' within 14 days') + ', and we start making your ring once it is paid.</p>' +
         '<div id="payBtns"><button class="btn" type="button" data-plan="finance"><span>Monthly payments<small>Affirm or Klarna · subject to approval</small></span><span class="amt">' + money(leftH) + '</span></button>' +
         '<button class="btn ghost" type="button" data-plan="full"><span>Pay the rest in full<small>Card, Apple Pay or Cash App</small></span><span class="amt">' + money(leftH) + '</span></button></div>' +
         '<p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
@@ -283,10 +283,11 @@
       if (plans.indexOf('finance') > -1) btns += '<button class="btn" type="button" data-plan="finance"><span>Monthly payments<small>Affirm or Klarna · subject to approval</small></span><span class="amt" data-amt="full"></span></button>';
       if (plans.indexOf('full') > -1) btns += '<button class="btn ghost" type="button" data-plan="full"><span>Pay in full<small>Card, Apple Pay or Cash App</small></span><span class="amt" data-amt="full"></span></button>';
       if (plans.indexOf('deposit') > -1) btns += '<button class="btn ghost" type="button" data-plan="deposit"><span>50% deposit<small>Balance due before shipping</small></span><span class="amt" data-amt="half"></span></button>';
-      if (plans.indexOf('hold') > -1) btns += '<button class="btn ghost" type="button" data-plan="hold"><span>Hold my price for $200<small>Refundable · the rest is due within 30 days</small></span><span class="amt">' + money(o.holdCents || 20000) + '</span></button>';
+      if (plans.indexOf('hold') > -1) btns += '<button class="btn ghost" type="button" data-plan="hold"><span>Hold my price for $200<small>Refundable · the rest is due within 14 days</small></span><span class="amt">' + money(o.holdCents || 20000) + '</span></button>';
+      var holdBox = plans.indexOf('hold') > -1 ? '<label class="agree" style="margin-top:12px"><input type="checkbox" id="holdTerms"><span>If I choose the <strong>$200 price hold</strong>, I understand the rest is due within 14 days. If it is not paid by then, the hold ends and my $200 is refunded.</span></label>' : '';
       pay = '<div class="card" id="payCard">' + signed + '<h2><small>Step 3</small>Lock in your ring</h2>' +
         '<p class="trust">Your ring isn\'t pulled from a shelf. It\'s designed around your story and handcrafted with care, and nothing gets made until it feels exactly right to you.</p>' + stateSel +
-        '<div id="payBtns">' + btns + '</div><p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
+        '<div id="payBtns">' + btns + '</div>' + holdBox + '<p class="status" id="payStatus" role="status" aria-live="polite"></p>' +
         '<div class="lock">' + ICON.lock + 'Secure checkout by Stripe</div>' +
         '<p class="note" style="text-align:center">Monthly payments are offered by our lending partners and subject to approval. Hidden Gem never asks for your Social Security number, income or bank details.</p></div>';
     }
@@ -306,8 +307,10 @@
       payBtn.addEventListener('click', function () {
         var st = document.getElementById('payStatus');
         if (o.taxByState && !o.paid && !(stSel && stSel.value)) { st.className = 'status err'; st.textContent = 'Please choose your delivery state first.'; return; }
+        var ht = document.getElementById('holdTerms');
+        if (payBtn.dataset.plan === 'hold' && !(ht && ht.checked)) { st.className = 'status err'; st.textContent = 'Please check the price hold box first.'; if (ht) ht.focus(); return; }
         payBtn.disabled = true; st.className = 'status'; st.textContent = 'Opening secure checkout...';
-        fetch(API + '/order/' + o.id + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: payBtn.dataset.plan, state: stSel ? stSel.value : '' }) })
+        fetch(API + '/order/' + o.id + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: payBtn.dataset.plan, state: stSel ? stSel.value : '', holdTerms: !!(ht && ht.checked) }) })
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (j.ok && j.url) { location.href = j.url; return; }

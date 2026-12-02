@@ -41,7 +41,7 @@ const DEPOSIT_RATE = 0.5; // 50% non-refundable deposit, matches site policy
 // Holds the quoted price for 30 days, counts toward the total, refundable until
 // the balance is paid and production starts. Nothing is made on the hold alone.
 const HOLD_CENTS = 20000;
-const HOLD_DAYS = 30;
+const HOLD_DAYS = 14;
 // Texas sales tax for rings delivered in Texas (Houston combined rate, the state's max).
 const TX_TAX_RATE = 0.0825;
 const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
@@ -928,6 +928,7 @@ async function handleOrderCheckout(id, fields, env, origin) {
   if (o.paid) plan = afterHold && (plan === 'finance' || plan === 'full') ? plan : 'balance';
   if (!['full', 'finance', 'deposit', 'hold', 'balance'].includes(plan)) plan = orderPlans(o)[0];
   if (!o.paid && plan !== 'balance' && !orderPlans(o).includes(plan)) return json({ ok: false, error: 'That payment option is not available for this order.' }, 400, origin);
+  if (!o.paid && plan === 'hold' && !(fields && fields.holdTerms)) return json({ ok: false, error: 'Please check the price hold box first.' }, 400, origin);
   if (!o.paid && plan === 'hold' && totalCents <= HOLD_CENTS) return json({ ok: false, error: 'That payment option is not available for this order.' }, 400, origin);
   const amount = o.paid ? totalCents - (o.amountPaidCents || depositCents)
     : plan === 'full' || plan === 'finance' ? totalCents : plan === 'deposit' ? depositCents : plan === 'hold' ? HOLD_CENTS : totalCents - (o.amountPaidCents || depositCents);
@@ -1001,7 +1002,12 @@ async function handleStripeWebhook(request, env) {
         o.paidAt = o.paidAt || Date.now();
         o.stripeSessionId = session.id;
         o.plan = o.plan && plan === 'balance' ? o.plan : plan;
-        if (plan === 'hold') o.holdUntil = Date.now() + HOLD_DAYS * 86400000;
+        if (plan === 'hold') {
+          o.holdUntil = Date.now() + HOLD_DAYS * 86400000;
+          o.holdTermsAt = Date.now();
+          const ids = (await env.IG_KV.get('holds:active', 'json')) || [];
+          if (!ids.includes(orderId)) { ids.push(orderId); await env.IG_KV.put('holds:active', JSON.stringify(ids)); }
+        }
         if (plan === 'full' || plan === 'finance' || plan === 'balance' || o.amountPaidCents >= (orderDueCents(o) || Infinity)) o.paidInFull = true;
         const shipTo = (session.shipping_details && session.shipping_details.address) || (session.collected_information && session.collected_information.shipping_details && session.collected_information.shipping_details.address) || null;
         if (shipTo) o.shipAddress = shipTo;
@@ -1948,7 +1954,7 @@ const app = {
       return;
     }
     if (event.cron === '*/10 * * * *') { await resendUnsentLeads(env); await alertPartials(env); return; }
-    if (event.cron === '0 14 * * *') { await sendDailySummary(env); return; }
+    if (event.cron === '0 14 * * *') { try { await checkPriceHolds(env); } catch (e) {} await sendDailySummary(env); return; }
     await refreshMediaCache(env);
   },
 };
@@ -2230,6 +2236,42 @@ async function handleTrack(request, env, origin) {
   await sendEmail(env, { to: [PUBLIC_EMAIL, OWNER_ADDRESS], subject: `Hidden Gem: ${title}${city ? ' (' + city + ')' : ''}`, html });
   return ok();
 }
+// Daily (8 AM Central): $200 price hold reminders. Customer gets a reminder at
+// 7 days left and 2 days left; Gilbert gets an alert when a hold expires unpaid
+// (refund the $200) and the order leaves the active list once paid or expired.
+async function checkPriceHolds(env) {
+  const ids = (await env.IG_KV.get('holds:active', 'json')) || [];
+  if (!ids.length) return;
+  const keep = [], DAY = 86400000, now = Date.now();
+  for (const id of ids) {
+    const key = `order:${id}`;
+    const o = await env.IG_KV.get(key, 'json');
+    if (!o || !o.holdUntil || o.paidInFull) continue;
+    const left = Math.max(0, (orderDueCents(o) || 0) - (o.amountPaidCents || 0));
+    const daysLeft = Math.ceil((o.holdUntil - now) / DAY);
+    const byDate = new Date(o.holdUntil).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric' });
+    const first = String(o.customerName || '').trim().split(/\s+/)[0] || 'there';
+    const isTest = /^test/i.test(String(o.customerName || '').trim());
+    const link = `${SITE}/approve?id=${o.id}`;
+    if (daysLeft <= 0) {
+      if (!o.holdExpiredSent) {
+        await sendEmail(env, { to: [OWNER_ADDRESS, TO_ADDRESS], subject: `PRICE HOLD EXPIRED: refund $200 to ${o.customerName}`,
+          html: `<div style="font-family:Arial,sans-serif;max-width:560px"><h2>${escapeHtml(o.customerName)}'s price hold ended unpaid</h2><p>The ${money(left)} balance was due ${escapeHtml(byDate)}. Per the policy, refund the $200 hold in Stripe: <a href="https://dashboard.stripe.com/payments">dashboard.stripe.com/payments</a>. Do not start production.</p><p style="color:#777;font-size:13px">Order ${o.id}</p></div>` });
+        o.holdExpiredSent = true; await env.IG_KV.put(key, JSON.stringify(o));
+      }
+      continue;
+    }
+    keep.push(id);
+    const stage = daysLeft <= 2 ? 'r2' : daysLeft <= 7 ? 'r7' : '';
+    if (!stage || (o.holdReminders || []).includes(stage) || isTest || !o.customerEmail || !o.customerEmail.includes('@')) continue;
+    const sent = await sendEmail(env, { to: [o.customerEmail], from: CUSTOMER_FROM, replyTo: PUBLIC_EMAIL,
+      subject: daysLeft <= 2 ? 'Your Hidden Gem price hold ends soon' : 'A quick reminder about your Hidden Gem price hold',
+      html: `<div style="font-family:Georgia,serif;max-width:520px;color:#3a2e26;font-size:17px;line-height:1.6"><p>Hi ${escapeHtml(first)},</p><p>Just a friendly reminder that your price is held until <strong>${escapeHtml(byDate)}</strong>. The remaining ${money(left)} can be paid in full or with monthly payments, and we start making your ring as soon as it's done.</p><p><a href="${link}" style="display:inline-block;background:#6b4f3a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px">Finish my order</a></p><p>Questions? Just reply or text (832) 743-7657.</p><p>Hidden Gem</p></div>` });
+    if (sent && sent.ok) { o.holdReminders = (o.holdReminders || []).concat([stage]); await env.IG_KV.put(key, JSON.stringify(o)); }
+  }
+  if (keep.length !== ids.length) await env.IG_KV.put('holds:active', JSON.stringify(keep));
+}
+
 async function sendDailySummary(env) {
   const day = centralDay(new Date(Date.now() - 86400000));
   const st = await env.IG_KV.get(`stats:${day}`, 'json');
